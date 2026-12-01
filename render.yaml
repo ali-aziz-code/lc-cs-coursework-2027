@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: lc-cs-coursework-classroom
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: main
+    buildCommand: node --check classroom.mjs
+    startCommand: PUBLIC_ORIGIN="$RENDER_EXTERNAL_URL" node classroom.mjs
+    healthCheckPath: /
+    disk:
+      name: classroom-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"
+      - key: DATABASE_PATH
+        value: /var/data/classroom.sqlite
