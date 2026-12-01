@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en-IE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Computer Science Coursework Hub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#172e28;font:1rem/1.6 system-ui,sans-serif}a{color:#185749}header{background:#163d34;color:#fff;padding:3rem max(1.25rem,calc((100vw - 66rem)/2))}h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1;letter-spacing:-.055em;margin:.45em 0;max-width:13ch}header p{max-width:55ch}nav{display:flex;flex-wrap:wrap;gap:.5rem}nav a{background:#e5f2ae;color:#172e28;padding:.5rem .85rem;border-radius:2rem;font-weight:650}main,footer{max-width:68rem;margin:auto;padding:1rem}section{margin:2rem 0}article,details,.panel{background:white;border:1px solid #d5dfd4;border-radius:1rem;padding:1rem 1.25rem;margin:.5rem 0}summary{cursor:pointer;font-weight:700}h2{font-size:2rem;line-height:1.15}h3{margin-top:0}label{display:block;margin:.5rem 0}input[type=checkbox]{accent-color:#185749;width:1.15rem;height:1.15rem;vertical-align:middle}progress{width:100%;accent-color:#185749}small{display:block}button,input::file-selector-button{background:#185749;color:#fff;border:0;border-radius:.5rem;padding:.65rem;cursor:pointer;font:inherit}input[type=file]{max-width:100%}:focus-visible{outline:3px solid #a34a15;outline-offset:3px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem}code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.45rem;border-bottom:1px solid #d5dfd4}
+pre{overflow:auto;background:#112c25;color:#eff8ed;border-radius:.65rem;padding:1rem;font-size:.925rem}pre code{overflow-wrap:normal}.grid details{align-self:start}.coach-actions{display:flex;flex-wrap:wrap;gap:.45rem}.coach-thread{list-style:none;padding:0;max-height:24rem;overflow:auto}.coach-thread li{max-width:65ch;padding:.65rem .85rem;margin:.5rem 0;background:#edf3e8;border-radius:.75rem;overflow-wrap:anywhere}.coach-thread .coach-prompt{margin-left:auto;background:#e5f2ae}.coach-topic{margin:.75rem 0;font-weight:650}.coach-topic select{display:block;max-width:100%;font:inherit;padding:.45rem;border:1px solid #648174;border-radius:.45rem}.coach-open{display:inline-block;margin:.5rem 0}</style>
+<body><header><p>Leaving Certificate Computer Science · Higher and Ordinary Level</p><h1>2027 Coursework Hub</h1><p>Use data to address a need in school life. Build an artefact, explain your decisions and show how your work meets the brief.</p><p><strong>Complete by Friday, 19 March 2027</strong> · 90 marks · 30% of your Leaving Certificate result</p><nav aria-label="Coursework sections"><a href="#stages">Project stages</a><a href="#brief">Requirements</a><a href="#practice">Practice</a><a href="#code-lab">Code lab</a><a href="#support">Get unstuck</a><a href="#coach">Coursework coach</a><a href="#report">Report</a><a href="#submission">Submission</a></nav></header>
+<main><section id="stages"><h2>Project stages</h2><p>Tick each checkpoint when you can explain what you did and show the evidence. Progress is saved in this browser when local storage is available.</p><progress id="progress" max="6" value="0" aria-label="Project checkpoints completed"></progress><p id="count" aria-live="polite"></p><div id="steps"></div></section>
+<section id="brief"><h2>Explore the requirements</h2><p>Full marks at Ordinary Level are possible through the basic requirements. The same brief applies at both levels.</p><div class="grid" id="requirements"></div></section>
+<section id="practice"><h2>Practise on fictional data</h2><div class="panel"><h3>Planetarium bookings</h3><table><thead><tr><th scope="col">Session</th><th scope="col">Day</th><th scope="col">Visitors</th></tr></thead><tbody><tr><td>Stars</td><td>Friday</td><td>24</td></tr><tr><td>Planets</td><td>Friday</td><td>12</td></tr><tr><td>Stars</td><td>Saturday</td><td>30</td></tr><tr><td>Planets</td><td>Saturday</td><td>18</td></tr></tbody></table>
+<details><summary>Choose a chart</summary><p>Which chart would compare total visitors by session? What should each axis show?</p><details><summary>Check your reasoning</summary><p>A bar chart works because session is a category. Put session on one axis and total visitors on the other. The totals are 54 and 30.</p></details></details>
+<details><summary>Combine two conditions</summary><p>Predict which rows match Saturday and more than 20 visitors. What changes if you use OR?</p><details><summary>Check your reasoning</summary><p>AND returns Saturday Stars only. OR also returns Friday Stars and Saturday Planets.</p></details></details>
+<details><summary>Test an input form</summary><p>Suppose the venue accepts 1–30 visitors per booking. Pick valid, invalid and boundary inputs and predict what should happen for each.</p><details><summary>Check your reasoning</summary><p>Try 1 and 30 for valid boundaries, 0 and 31 for invalid boundaries, and a blank and decimal for input validation. Check whether each attempt saves a record and what feedback appears.</p></details></details></div></section>
+<section id="code-lab"><h2>Code lab</h2><p>Run these short examples on planetarium data to practise individual skills. Use your own design and implementation for the assessed project.</p><details><summary>Practice CSV · bookings.csv</summary><pre><code>session,day,visitors
+Stars,Friday,24
+Planets,Friday,12
+Stars,Saturday,30
+Planets,Saturday,18</code></pre></details><details><summary>1. Read and check a CSV in Python</summary><p>Practise spotting conversion errors before making a chart. Save the practice CSV below beside your Python file.</p><pre><code>import csv
+from pathlib import Path
+
+path = Path(__file__).with_name("bookings.csv")
+with path.open(encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        try:
+            visitors = int(row["visitors"])
+        except ValueError:
+            print("Check this row:", row)
+            continue
+        print(row["session"], visitors)</code></pre><p><strong>Try it</strong> Add a row with 'many' in the visitors column. Predict the output, then run it. Which fields in your own dataset need conversion or checking?</p></details><details><summary>2. Build and label a chart</summary><p>This example uses Matplotlib. Use your class Python environment with Matplotlib installed. Start by checking the totals against the practice table.</p><pre><code>import matplotlib.pyplot as plt
+
+sessions = ["Stars", "Planets"]
+totals = [54, 30]
+
+fig, ax = plt.subplots()
+ax.bar(sessions, totals)
+ax.set(title="Planetarium visitors by session",
+       xlabel="Session", ylabel="Total visitors")
+fig.tight_layout()
+fig.savefig("session-visitors.png")
+plt.close(fig)</code></pre><p><strong>Try it</strong> Change one practice record and recalculate the totals. What second visualisation would answer a different question about your own data?</p></details><details><summary>3. Display an image on a web page</summary><p>Place the saved PNG beside a practice HTML file. The figure caption gives the reader a useful result in words.</p><pre><code>&lt;figure&gt;
+  &lt;img src="session-visitors.png"
+       alt="Bar chart showing 54 Stars visitors and 30 Planets visitors"&gt;
+  &lt;figcaption&gt;Stars had 24 more visitors than Planets.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre><p><strong>Try it</strong> Move the image into an images folder and fix the relative path. Test by opening the page locally. What would someone need to know about your chart if they couldn’t see it?</p></details><details><summary>4. Practise Python filter logic</summary><p>This isolated function takes two parameters and returns whether a single record matches. Try it before working with a list or a web interface.</p><pre><code>def matches(day, visitors, selected_day, minimum):
+    return day == selected_day and visitors &gt;= minimum
+
+assert matches("Saturday", 30, "Saturday", 20)
+assert matches("Saturday", 20, "Saturday", 20)
+assert not matches("Saturday", 18, "Saturday", 20)
+assert not matches("Friday", 24, "Saturday", 20)</code></pre><p><strong>Try it</strong> Explain what each test proves. Add a test that would fail if you accidentally used OR. Which two filters would help your intended user answer a question?</p></details><details><summary>5. Check form input in the browser</summary><p>Try this inside a practice HTML page. The form demonstrates browser checks and feedback. A separate storage step is needed for AR2.</p><pre><code>&lt;form id="booking"&gt;
+  &lt;label for="visitors"&gt;Visitors&lt;/label&gt;
+  &lt;input id="visitors" type="number" min="1" max="30" step="1" required&gt;
+  &lt;button type="submit"&gt;Check booking&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="feedback" role="status"&gt;&lt;/p&gt;
+&lt;script&gt;
+  document.querySelector("#booking").addEventListener("submit", event =&gt; {
+    event.preventDefault();
+    document.querySelector("#feedback").textContent =
+      "Visitors value accepted for practice.";
+  });
+&lt;/script&gt;</code></pre><p><strong>Try it</strong> Try an empty value, a decimal, 0, 1, 30 and 31. For your own coursework, how would you verify that a valid record still exists after reloading?</p></details><details><summary>6. Read data from a local web server</summary><p>Save this as <code>sessions.json</code> next to a practice HTML page. From that folder, run <code>python -m http.server 8000</code> and open the page through <code>http://localhost:8000</code>.</p><pre><code>[{"name": "Stars"}, {"name": "Planets"}]</code></pre><pre><code>&lt;p id="output" role="status"&gt;&lt;/p&gt;
+&lt;script&gt;
+  async function showSessions() {
+    const output = document.querySelector("#output");
+    try {
+      const response = await fetch("./sessions.json");
+      if (!response.ok) throw new Error("Could not read the file.");
+      const sessions = await response.json();
+      output.textContent = sessions.map(session =&gt; session.name).join(", ");
+    } catch (error) {
+      output.textContent = error.message;
+    }
+  }
+  showSessions();
+&lt;/script&gt;</code></pre><p><strong>Try it</strong> Change a session name in the JSON file and reload. Rename the file temporarily to check your error feedback. How could you demonstrate that your own website reads directly from its dataset?</p></details></section><section id="support"><h2>Get unstuck</h2><div class="grid">
+<details><summary>My idea is too broad</summary><p>Choose one intended user and one decision they need to make. Check that the records you can realistically gather or simulate would help with that decision. Use simulated records when appropriate. The brief requires permission and anonymisation for sensitive or personal data.</p><p><strong>Bring to your teacher</strong> Your intended user, the question you want to answer and the fields you think you need.</p></details>
+<details><summary>My chart appears in Python but not on the website</summary><p>Check that Python wrote the image file. Compare the HTML path and filename with the actual folder and spelling. Open the copied project from another folder to check the relative path.</p></details>
+<details><summary>My website displays the records but filtering does nothing</summary><p>Check one known result first. Inspect the selected value and the value in the record. Check for differences in data type, capitalisation or spaces. Then test one condition at a time before combining them.</p></details>
+<details><summary>My form says it worked but the new record is missing</summary><p>Test input validation and storage separately. Follow a distinctive valid record from the form into the data store, reload, and confirm the record can be read back. Check that rejected input creates no record.</p></details>
+<details><summary>I don’t know what counts as good evidence</summary><p>Choose one feature and record the input, expected result and actual result. Save evidence at the time. For evaluation, use those results to explain whether you met an objective and what you would change.</p></details>
+<details><summary>I can describe the chart but can’t explain what it means</summary><p>Identify a specific comparison and quote the values. Explain how it answers your investigation question and what your user could do with the result. Name one limitation of the data before drawing a wider conclusion.</p></details>
+</div></section><section id="coach"><h2>Coursework coach</h2><div class="panel"><p>Choose a topic and get one explanation, hint or self-check at a time. Replies are built into the hub. Your conversation lasts until you reload or clear it.</p><label class="coach-topic" for="coach-topic">Topic <select id="coach-topic"></select></label><ol id="coach-thread" class="coach-thread" role="log" aria-live="polite" aria-label="Coursework coach conversation"></ol><div class="coach-actions"><button type="button" data-coach-action="0">Explain this</button><button type="button" data-coach-action="1">Give me a hint</button><button type="button" data-coach-action="2">Check my understanding</button><button type="button" id="coach-clear">Clear chat</button></div></div></section><section id="report"><h2>Report and marks</h2><div class="panel"><table><thead><tr><th scope="col">Section</th><th scope="col">Marks</th><th scope="col">Evidence to include</th></tr></thead><tbody>
+<tr><td>The report</td><td>5</td><td>Present the report as a readable, locally accessible website.</td></tr>
+<tr><td>Meeting the brief</td><td>27</td><td>Demonstrate the requirements you attempted in the video.</td></tr>
+<tr><td>Investigation</td><td>10</td><td>Explain your users’ needs, what you researched and how it informed your decisions.</td></tr>
+<tr><td>Plan and design</td><td>18</td><td>Write before building. Include objectives, system architecture diagram, dataset structure and website interaction plan.</td></tr>
+<tr><td>Create</td><td>20</td><td>Show milestones, test evidence, a problem you solved and an important algorithm.</td></tr>
+<tr><td>Evaluation</td><td>10</td><td>Evaluate against your objectives and justify possible improvements.</td></tr></tbody></table><p>Include references and a section-by-section word count. The report limit is 2,500 words. The video limit is 5 minutes and 1 GB.</p><p>Write your report and build your artefact in supervised class time. Some investigation may take place outside class. Acknowledge sources and any AI use under the SEC rules.</p></div></section>
+<section id="submission"><h2>Check your submission</h2><div class="panel"><p>Select a standard ZIP to check its folder structure. The file stays in your browser.</p><label for="zip">Coursework ZIP file</label><input id="zip" type="file" accept=".zip,application/zip"><ul id="results" aria-live="polite"></ul><p>Follow your school’s ZIP naming instructions. On a different device, disconnect from the internet, extract the ZIP, open <code>Report/index.html</code>, play the local video and check all links and artefact files. Complete Form P.2 with your school.</p></div></section></main>
+<footer><a href="https://www.examinations.ie/">State Examinations Commission</a> · Coursework guidance based on 2027 brief 2027L219C3EL, pp. 2–12. Ask your teacher for the official brief and submission instructions.</footer>
+<script>
+const stages = [
+ ['Investigate','Identify the user, the school need and what existing solutions taught you.','I can explain what my user needs and why my data could help.'],
+ ['Plan and design','Prepare your objectives, dataset structure, architecture diagram and website plan before you start building.','My plan and design is written up.'],
+ ['Build','Work through the requirements you are attempting and keep track of decisions and changes.','I can demonstrate the main features of my artefact.'],
+ ['Test','Record expected and actual results as you develop the artefact. Include typical inputs, boundaries and invalid inputs where relevant.','I can show test evidence and explain a problem I fixed.'],
+ ['Evaluate','Compare what the artefact does with your design objectives. Justify a realistic improvement.','My evaluation uses evidence from my work.'],
+ ['Package','Record the demonstration and check the extracted ZIP on a different device without internet access.','I checked my submission files and local links.']
+];
+const requirements = [
+ ['BR1','Define the need and prepare data','Collect or simulate enough relevant records for meaningful analysis. Clean and organise the data in a structured format with suitable, filterable types.','What question could a user answer from these records?','The dataset has fields but too few useful records to compare.','4–5'],
+ ['BR2','Create two visualisations','Use Python to make at least two different visualisations. Add titles, labels and legends where appropriate.','What different information does each chart communicate?','Changing colours without changing what the visualisation represents.','5'],
+ ['BR3','Build the website','Make a functional, well-designed website about the school need and display your Python visualisations on it.','Can your intended user locate and interpret both charts?','Charts only appear in the report or in the Python window.','5'],
+ ['AR1','Connect and filter data','Have the website read and display data directly. Give the user at least one way to search or filter.','How can you show that the displayed records come from the dataset?','Manually typing records into the HTML table.','5'],
+ ['AR2','Add and store records','Use a form with suitable field types and validation. Store valid records and give clear feedback for success and errors.','How will you verify that a valid entry was saved?','Displaying a success message before checking whether the record was stored.','5'],
+ ['AR3','Analyse results','Use Python to let the user combine at least two search or filter parameters. Explain the results and charts on your website and draw conclusions or recommendations.','What does combining the filters reveal about your research question?','Showing filtered records without explaining what they mean.','5']
+];
+const checks = [];
+for (const [title, description, checkpoint] of stages) {
+ const card = document.createElement('article');
+ const heading = document.createElement('h3');
+ heading.textContent = title;
+ const explanation = document.createElement('p');
+ explanation.textContent = description;
+ const label = document.createElement('label');
+ const box = document.createElement('input');
+ const key = 'cs-coursework-2027-' + title;
+ box.type = 'checkbox';
+ try { box.checked = localStorage.getItem(key) === 'true'; } catch {}
+ box.addEventListener('change', () => {
+  try { localStorage.setItem(key, box.checked); } catch {}
+  updateProgress();
+ });
+ checks.push(box);
+ label.append(box, ' ' + checkpoint);
+ card.append(heading, explanation, label);
+ document.querySelector('#steps').append(card);
+}
+function updateProgress() {
+ const done = checks.filter(box => box.checked).length;
+ document.querySelector('#progress').value = done;
+ document.querySelector('#count').textContent = done + ' of ' + checks.length + ' checkpoints complete';
+}
+updateProgress();
+for (const [id, title, explanation, question, mistake, page] of requirements) {
+ const item = document.createElement('details');
+ item.innerHTML = '<summary>' + id + ' · ' + title + '</summary><p>' + explanation + '</p><p><strong>Common mistake:</strong> ' + mistake + '</p><details><summary>Check your understanding</summary><p>' + question + '</p></details><small>SEC brief, p. ' + page + '</small>';
+ document.querySelector('#requirements').append(item);
+}
+async function zipPaths(file) {
+ const tailOffset = Math.max(0, file.size - 65557);
+ const tail = new DataView(await file.slice(tailOffset).arrayBuffer());
+ for (let end = tail.byteLength - 22; end >= 0; end--) {
+  if (tail.getUint32(end, true) !== 0x06054b50 || end + 22 + tail.getUint16(end + 20, true) !== tail.byteLength) continue;
+  const count = tail.getUint16(end + 10, true);
+  const bytes = tail.getUint32(end + 12, true);
+  const start = tail.getUint32(end + 16, true);
+  if (count === 65535 || bytes > 16000000 || start + bytes > tailOffset + end ||
+      tail.getUint16(end + 4, true) || tail.getUint16(end + 6, true) ||
+      tail.getUint16(end + 8, true) !== count) break;
+  const directory = new DataView(await file.slice(start, start + bytes).arrayBuffer());
+  const paths = [];
+  let pos = 0;
+  for (let index = 0; index < count; index++) {
+   if (pos + 46 > bytes || directory.getUint32(pos, true) !== 0x02014b50) throw Error();
+   const length = directory.getUint16(pos + 28, true);
+   const next = pos + 46 + length + directory.getUint16(pos + 30, true) + directory.getUint16(pos + 32, true);
+   if (next > bytes) throw Error();
+   const name = new TextDecoder().decode(new Uint8Array(directory.buffer, pos + 46, length));
+   paths.push(name);
+   pos = next;
+  }
+  return paths;
+ }
+ throw Error();
+}
+function checkPaths(paths) {
+ const first = new Set(paths.map(path => path.split('/')[0]));
+ const [outer] = first;
+ const entries = first.size === 1 && outer && !['Report','Artefact'].includes(outer) && paths.every(path => path.startsWith(outer + '/'))
+  ? paths.map(path => path.slice(outer.length + 1)).filter(Boolean) : paths;
+ const roots = new Set(entries.map(path => path.split('/')[0]));
+ const exactFolders = roots.size === 2 && roots.has('Artefact') && roots.has('Report') &&
+  entries.every(path => path.includes('/') && !path.includes(String.fromCharCode(92)) && !path.split('/').slice(0,-1).some(part => !part || part === '..' || part === '.'));
+ const messages = [
+  exactFolders ? 'Found exactly two top-level folders, Artefact and Report.' : 'Check the structure. The extracted project should contain exactly Artefact and Report.',
+  entries.includes('Report/index.html') ? 'Found Report/index.html.' : 'Missing Report/index.html with the required capitalisation.',
+  entries.some(path => path.startsWith('Artefact/') && !path.endsWith('/')) ? 'Found files in Artefact.' : 'Add your artefact files to Artefact.',
+  entries.some(path => /^Report\/.*\.(mp4|webm|mov|m4v|ogv|avi|wmv|mkv|mpeg|mpg)$/i.test(path)) ? 'Found a video file in Report. Verify playback, duration and file size manually.' : 'No common video file detected in Report. Check that the demonstration video is included and plays locally.'
+ ];
+ return messages;
+}
+
+const requirementCoaching = [["BR1","Start with one user and one decision. Which three fields would help that user make the decision?","How could you tell whether your dataset has enough useful records to compare two groups?"],["BR2","Pick one question about categories and one about change or distribution. Which chart suits each question?","Point to the labels and units on both charts. What distinct question does each chart answer?"],["BR3","Check that both chart images appear on the artefact website. Move a copy of the project and check the relative links again.","Could someone visiting the site for the first time explain the school need and find both visualisations?"],["AR1","Change a value in your practice dataset and reload the site. Check where the changed value appears before testing a filter.","How would you demonstrate that the website reads current records directly from its data source?"],["AR2","Test one invalid and one valid input. Reload and check whether only the valid record appears in the data store.","What feedback should a user see if the input is valid but saving fails?"],["AR3","Try each filter separately on the planetarium data, then combine them. Compare what each result tells you.","Which planetarium records match Saturday and at least 20 visitors? What could the result tell the venue?"]];
+const labCoaching = [["Read and check a CSV","CSV fields start as text. Convert numeric values before using them in calculations.","Add a record with an invalid visitor count and see whether the other records still appear.","Why does the example catch ValueError, and which row is skipped?"],["Build and label a chart","A bar chart compares totals across categories. Its labels tell the reader what the bars represent.","Add the visitor counts for each session by hand before comparing the chart.","Which axis should show the sessions? What should the other axis measure?"],["Display a chart in HTML","An image path is resolved from the HTML page. Alternative text describes information conveyed by the image.","Compare the image filename and folder with the value of src, including capital letters.","If the PNG moves into an images folder beside the HTML file, how should its relative path change?"],["Combine filters in Python","AND requires both comparisons to be true for the same record.","Predict the matches for one condition at a time, then take the records that appear in both sets.","What test case would pass with OR and fail with AND?"],["Validate form input","The example checks required input and allowed numbers before showing an acceptance message. AR2 also requires storage.","Try an empty value, a valid boundary and a value just outside the boundary.","If an accepted value disappears after reload, which part of AR2 still needs evidence?"],["Load data from a local server","Fetch requests a local JSON file over HTTP. The example handles a missing response and displays the data when it loads.","Temporarily rename the JSON file. Check whether the page reports the missing file, then restore it.","If the JSON changes but the page still displays the old names, what would you check first?"]];
+const coachTopics = new Map(
+ requirements.map(([id, title, explanation, , , pages], index) => {
+  const [, hint, question] = requirementCoaching[index];
+  return [id, { title: id + ' · ' + title, replies: [explanation, hint, question], source: 'SEC brief, pp. ' + pages }];
+ })
+);
+labCoaching.forEach(([title, ...replies], index) => {
+ coachTopics.set('lab-' + index, { title: 'Code Lab · ' + title, replies, source: 'Code Lab practice' });
+});
+const coachTopic = document.querySelector('#coach-topic');
+const coachThread = document.querySelector('#coach-thread');
+for (const [id, topic] of coachTopics) {
+ const option = document.createElement('option');
+ option.value = id;
+ option.textContent = topic.title;
+ coachTopic.append(option);
+}
+document.querySelectorAll('[data-coach-action]').forEach(button => {
+ button.addEventListener('click', () => {
+  const topic = coachTopics.get(coachTopic.value);
+  const prompt = document.createElement('li');
+  prompt.className = 'coach-prompt';
+  prompt.textContent = button.textContent + ' · ' + topic.title;
+  const reply = document.createElement('li');
+  reply.textContent = topic.replies[Number(button.dataset.coachAction)] + ' (' + topic.source + ')';
+  coachThread.append(prompt, reply);
+  coachThread.scrollTop = coachThread.scrollHeight;
+ });
+});
+document.querySelector('#coach-clear').addEventListener('click', () => {
+ coachThread.replaceChildren();
+ coachTopic.focus();
+});
+function addCoachLink(card, topicId) {
+ const link = document.createElement('a');
+ link.href = '#coach';
+ link.className = 'coach-open';
+ link.textContent = 'Open in coursework coach';
+ link.setAttribute('aria-label', 'Open in coursework coach · ' + coachTopics.get(topicId).title);
+ link.addEventListener('click', () => {
+  coachTopic.value = topicId;
+  requestAnimationFrame(() => coachTopic.focus());
+ });
+ card.append(link);
+}
+document.querySelectorAll('#requirements > details').forEach((card, index) => {
+ addCoachLink(card, requirements[index][0]);
+});
+document.querySelectorAll('#code-lab > details').forEach((card, index) => {
+ if (index > 0) addCoachLink(card, 'lab-' + (index - 1));
+});
+
+const fileInput = document.querySelector('#zip');
+fileInput.addEventListener('change', async () => {
+ const file = fileInput.files[0];
+ const results = document.querySelector('#results');
+ results.replaceChildren();
+ if (!file) return;
+ let messages;
+ try { messages = checkPaths(await zipPaths(file)); }
+ catch { messages = ['This ZIP could not be checked. Try a standard ZIP or inspect the extracted folders manually.']; }
+ if (fileInput.files[0] !== file) return;
+ for (const message of messages) {
+  const item = document.createElement('li');
+  item.textContent = message;
+  results.append(item);
+ }
+});
+</script></body></html>
+
+
+
+
