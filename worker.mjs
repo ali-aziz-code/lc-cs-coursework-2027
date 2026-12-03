@@ -33,15 +33,22 @@ const schema = [
  'CREATE TABLE IF NOT EXISTS members(room INTEGER REFERENCES rooms,student INTEGER REFERENCES users,PRIMARY KEY(room,student))',
  'CREATE TABLE IF NOT EXISTS progress(room INTEGER,student INTEGER,stage TEXT,done INTEGER,help INTEGER,PRIMARY KEY(room,student,stage),FOREIGN KEY(room,student) REFERENCES members)',
  'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER REFERENCES users,expires INTEGER)',
+ 'CREATE TABLE IF NOT EXISTS teacher_invites(token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS attempts(bucket TEXT PRIMARY KEY,used INTEGER,expires INTEGER)'
 ];
 let ready;
+async function isOwner(user, db){
+ if(!user?.teacher) return false;
+ const owner=await one(db,'SELECT id FROM users WHERE teacher=1 ORDER BY id LIMIT 1');
+ return owner?.id===user.id;
+}
 async function dashboard(user, db){
  if(!user) return '<h1>Classroom tracker</h1>'+form('login',field('name','Username')+field('password','Password','password'),'Sign in')+
  '<h2>Join your first class</h2>'+form('register',field('name','Choose a username')+field('password','Password (12 or more characters)','password')+field('code','Class code'),'Create student account');
  let html='<h1>Classroom for '+esc(user.name)+'</h1>'+form('logout','','Sign out');
  if(user.teacher){
   html+=form('create',field('title','Class name'),'Create class');
+  if(await isOwner(user,db)) html+=form('invite','','Invite a teacher');
   for(const room of await all(db,'SELECT * FROM rooms WHERE owner=? ORDER BY id DESC',user.id)){
    html+='<h2>'+esc(room.title)+'</h2><p>Join code <code>'+esc(room.code)+'</code></p>';
    const roster=await all(db,'SELECT users.id,name,p.stage,p.done,p.help FROM members m JOIN users ON users.id=m.student LEFT JOIN progress p ON p.room=m.room AND p.student=m.student WHERE m.room=? ORDER BY name',room.id);
@@ -75,6 +82,7 @@ export default {async fetch(req,env){
  const user=await one(db,'SELECT users.* FROM sessions JOIN users ON uid=users.id WHERE token=? AND expires>?',token,Date.now());
  const teacherForm=form('setup',field('key','Private setup key','password')+field('name','Teacher username')+field('password','Password (12–128 characters)','password'),'Create teacher account');
  if(req.method==='GET'){
+  if(url.pathname==='/teacher') return page('<h1>Accept a teacher invitation</h1>'+form('accept',field('invite','Teacher invitation code')+field('name','Choose a teacher username')+field('password','Password (12–128 characters)','password'),'Create teacher account'));
   if(url.pathname==='/setup')return page('<h1>Teacher setup</h1>'+teacherForm);
   if(url.pathname==='/')return page(await dashboard(user,db));
   return page('Page unavailable.',404);
@@ -87,14 +95,14 @@ export default {async fetch(req,env){
  const get=k=>data.get(k)||'';
  const action=url.pathname;
  const headers=new Headers({Location:'/','Cache-Control':'no-store'});
- if(['/register','/login','/setup','/join'].includes(action)){
+ if(['/accept','/register','/login','/setup','/join'].includes(action)){
   const bucket=await digest(req.headers.get('CF-Connecting-IP')||'local');
   const now=Date.now();
   await run(db,'DELETE FROM attempts WHERE expires<=?',now);
   const hits=await one(db,'INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET used=used+1 RETURNING used',bucket,now+600000);
   check(hits.used<=150,'Please try again in ten minutes.');
  }
- if(['/register','/login','/setup'].includes(action)){
+ if(['/accept','/register','/login','/setup'].includes(action)){
   const name=get('name').trim(),password=get('password');
   check(/^[A-Za-z0-9_-]{3,32}$/.test(name)&&password.length>=12&&password.length<=128,'Use a 3–32 character username and a password of 12–128 characters.');
   let uid;
@@ -102,6 +110,23 @@ export default {async fetch(req,env){
    const u=await one(db,'SELECT * FROM users WHERE name=?',name);
    const hash=await passwordHash(password,u?.salt||'dummy');
    check(u&&equal(u.hash,hash),'Check your sign-in details.');uid=u.id;
+  }else if(action==='/accept'){
+   const tokenHash=await digest(get('invite').trim().toLowerCase());
+   const salt=random(16), hash=await passwordHash(password,salt);
+   // D1 executes the conditional insert and token removal in one transaction.
+   const create=db.prepare('INSERT INTO users(name,salt,hash,teacher) SELECT ?,?,?,1 FROM teacher_invites WHERE token=? AND expires>?');
+   let result;
+   try{
+    result=await db.batch([
+     create.bind(name,salt,hash,tokenHash,Date.now()),
+     db.prepare('DELETE FROM teacher_invites WHERE token=?').bind(tokenHash)
+    ]);
+   }catch(error){
+    if(String(error).includes('UNIQUE constraint failed: users.name')) throw new InputError('That username is taken. Choose another and reuse your invitation.');
+    throw error;
+   }
+   check(result[0].meta.changes===1,'This invitation is invalid, expired or already used. Ask for a new invitation.');
+   uid=result[0].meta.last_row_id;
   }else{
    const teacher=action==='/setup';
    let room;
@@ -123,6 +148,16 @@ export default {async fetch(req,env){
  }else{
   check(user,'Sign in first.');
   if(action==='/logout'){await run(db,'DELETE FROM sessions WHERE token=?',token);headers.set('Set-Cookie','track=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0');}
+  else if(action==='/invite'){
+   check(await isOwner(user,db),'Only the classroom owner can invite teachers.');
+   const code=random(16);
+   await db.batch([
+    db.prepare('DELETE FROM teacher_invites WHERE expires<=?').bind(Date.now()),
+    db.prepare('INSERT INTO teacher_invites(token,expires) VALUES(?,?)').bind(await digest(code),Date.now()+7*86400000)
+   ]);
+   const address=esc(url.origin+'/teacher');
+   return page('<h1>Teacher invitation</h1><p>Send this page address and code privately to your colleague.</p><p><a href="'+address+'">'+address+'</a></p><p>Teacher invitation code <code>'+code+'</code></p><p>The code can be used once within seven days. Once signed in, your colleague can create a class and share its join code with students.</p>');
+  }
   else if(action==='/create'){const title=get('title').trim();check(user.teacher&&title.length&&title.length<=100,'Check class name and permissions.');await run(db,'INSERT INTO rooms(owner,title,code) VALUES(?,?,?)',user.id,title,random(8).toUpperCase());}
   else if(action==='/join'){const room=await one(db,'SELECT id FROM rooms WHERE code=?',get('code').trim().toUpperCase());check(room&&!user.teacher,'Check class code.');await run(db,'INSERT OR IGNORE INTO members VALUES(?,?)',room.id,user.id);}
   else if(action==='/save'){check(!user.teacher&&stages.includes(get('stage'))&&await one(db,'SELECT 1 FROM members WHERE room=? AND student=?',get('room'),user.id),'Check class membership.');await run(db,'INSERT INTO progress VALUES(?,?,?,?,?) ON CONFLICT(room,student,stage) DO UPDATE SET done=excluded.done,help=excluded.help',get('room'),user.id,get('stage'),Number(data.has('done')),Number(data.has('help')));}
